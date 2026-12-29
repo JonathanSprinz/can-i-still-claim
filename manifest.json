@@ -1,0 +1,24 @@
+{
+  "name": "Can I still claim?",
+  "short_name": "Still Claim",
+  "description": "Check if you can still claim on something faulty, and get the letter to send.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDF1F6",
+  "theme_color": "#EDF1F6",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

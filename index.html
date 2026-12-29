@@ -5,6 +5,11 @@
 <title>Can I still claim</title>
 <meta name="description" content="A UK faulty goods checker. Paste an order email, add a receipt screenshot or PDF, or type in what you bought, say what is wrong, and it shows which refund or repair rights still apply and writes a complaint letter to copy. A simple one-page form with a highlighted rights timeline. Also: refund checker, warranty tool, consumer rights complaint letter generator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Still Claim">
+<meta name="theme-color" content="#EDF1F6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1628" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#EDF1F6,#0E1628);--ink:light-dark(#14213D,#EEF2FA);--soft:light-dark(#4A5672,#AEBAD2);--card:light-dark(#fff,#1A2540);--line:light-dark(#DDE3EC,#33405F);--edge:light-dark(#7C889F,#7E8CAB);--blue:light-dark(#1D4ED8,#2F62EA);--link:light-dark(#1D4ED8,#9DBBFF);--here:light-dark(#DCE7FF,#24407E);--hero:light-dark(#14213D,#070C18);--amber:#FFC46B}
@@ -315,6 +320,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('letter').
 draw();
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script type="text/plain" id="lib-pdf">/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
