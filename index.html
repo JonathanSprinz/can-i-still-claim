@@ -3,142 +3,175 @@
 <head>
 <meta charset="utf-8">
 <title>Can I still claim</title>
-<meta name="description" content="A UK faulty goods checker. Paste an order email, add a receipt screenshot or PDF, or type in what you bought, say what is wrong, and it shows which refund or repair rights still apply and writes a complaint letter to copy. A simple one-page form with a highlighted rights timeline. Also: refund checker, warranty tool, consumer rights complaint letter generator.">
+<meta name="description" content="Snap a receipt and find out if you can still get your money back on something faulty from a UK shop. Keeps your purchases and deadlines on your phone and writes the complaint letter.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Still Claim">
-<meta name="theme-color" content="#EDF1F6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1628" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="theme" content="#FF6B4A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#EDF1F6,#0E1628);--ink:light-dark(#14213D,#EEF2FA);--soft:light-dark(#4A5672,#AEBAD2);--card:light-dark(#fff,#1A2540);--line:light-dark(#DDE3EC,#33405F);--edge:light-dark(#7C889F,#7E8CAB);--blue:light-dark(#1D4ED8,#2F62EA);--link:light-dark(#1D4ED8,#9DBBFF);--here:light-dark(#DCE7FF,#24407E);--hero:light-dark(#14213D,#070C18);--amber:#FFC46B}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--coral:#FF6B4A;--ink:#14213D;--soft:#4A5672;--line:#E2E5EA;--pale:#FFE3DB;--amber:#FFC46B}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h2{font-size:22px;line-height:1.25;font-weight:700}
-a{color:var(--link)}
-.soft{color:var(--soft);font-size:15px}
-.card{background:var(--card);border-radius:20px;padding:20px;display:grid;gap:14px}
-label{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:5px;font-size:15px;color:var(--soft)}
-input,select,textarea{width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:16px/1.45 'Schibsted Grotesk',system-ui,sans-serif}
-textarea{resize:vertical;display:block}
-input[type=date]{-webkit-appearance:none;appearance:none;height:48px;max-width:100%}input::-webkit-date-and-time-value{text-align:left;margin:0}
-#update{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;box-shadow:0 6px 24px #0006}
-button{min-height:48px;padding:0 18px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px 'Schibsted Grotesk',system-ui,sans-serif;cursor:pointer}
-button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-[hidden]{display:none!important}
+html,body{margin:0;background:#fff}
+body{color:var(--ink);font:17px/1.45 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.02em}h1:focus{outline:0}h2{font-size:21px;line-height:1.25;font-weight:700}
+a{color:inherit}[hidden]{display:none!important}
+button,.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:8px 20px;border:2px solid var(--ink);border-radius:30px;background:none;color:var(--ink);font:700 18px/1.25 'Schibsted Grotesk',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.main{background:var(--ink);color:#fff}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px}
+input,select,textarea{width:100%;min-height:48px;margin:0;padding:12px 14px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:17px/1.4 'Schibsted Grotesk',system-ui,sans-serif}
+textarea{display:block;resize:vertical}
+.view{min-height:100vh;min-height:100dvh;max-width:600px;margin:auto;padding:20px 24px max(28px,env(safe-area-inset-bottom));display:none;flex-direction:column;gap:20px}
+.view.on{display:flex}.end{margin-top:auto;display:grid;gap:10px}
+.back{width:48px;min-height:48px;padding:0;border:0;margin:0 0 -4px -12px}
+.file{position:relative}.file input{position:absolute;inset:0;height:100%;padding:0;opacity:0;cursor:pointer;font-size:0}.file input:focus-visible+.btn{outline:3px solid #1D4ED8;outline-offset:3px}.file input:disabled+.btn{opacity:.6}
+.note{background:var(--pale);border-radius:16px;padding:12px 16px;font-size:16px}
+.small{font-size:15px;color:var(--soft)}
+#update{position:fixed;z-index:9;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;width:auto;max-width:480px;margin:auto;box-shadow:0 6px 24px #0005}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header,main,footer{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
-header{padding-top:32px;padding-bottom:22px;display:grid;gap:8px}
-h1{font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
-main{display:grid;gap:18px;padding-bottom:28px}
-.col{display:grid;gap:18px;align-content:start}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.up{position:relative}.up input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.up label{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--edge);border-radius:12px;color:var(--ink);font-size:17px;font-weight:700}.up input:focus-visible+label{outline:3px solid var(--amber);outline-offset:2px}.up input:disabled+label{opacity:.6}
-#email{font:14px/1.5 'DM Mono',monospace}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#seen summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link);font-size:15px}#seentext{margin:0;padding:12px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 'DM Mono',monospace;border:1px solid var(--line);border-radius:12px}
-#msg{background:var(--amber);color:#14213D;border-radius:12px;padding:11px 14px;font-size:15px}
-</style>
 <button class="main" type="button" id="update" hidden>New version ready. Tap to update</button>
-<header>
-<h1>Can I still claim?</h1>
-<p class="soft">For faulty things bought from a UK shop. Your receipts are read on your own device and never uploaded. Anything you save stays on this device too.</p>
-</header>
 <style>
-#mine{grid-column:1/-1}
-#list{display:grid;margin:0 -20px}
-.thing{display:flex;align-items:center;border-top:1px solid var(--line);padding-right:8px}
-.thing.soon{background:var(--amber)}.thing.soon *{color:#14213D!important}
-.thing .open{flex:1;height:auto;min-height:64px;display:flex;align-items:center;gap:12px;padding:12px 4px 12px 20px;border:0;border-radius:0;background:none;text-align:left}
-.thing .open span{display:block;flex:1;overflow-wrap:anywhere}.thing small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
-.thing i{font:500 15px 'DM Mono',monospace}
-.thing .del{width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--soft);font-size:22px;font-weight:400}
-.up.cam label{background:var(--blue);border:0;color:#fff}
-#rec{display:grid;gap:8px}.up.slim label{min-height:48px;border:1px solid var(--edge);font-size:16px;font-weight:600}
-.thumb{position:relative}.thumb .see{width:84px;height:104px;padding:0;overflow:hidden;font-size:15px}.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.thumb .rm{position:absolute;top:-8px;right:-8px;width:44px;min-height:44px;padding:0;border:0;background:none}.thumb .rm span{display:block;width:26px;height:26px;margin:auto;border-radius:50%;background:var(--ink);color:var(--bg);font-size:18px;line-height:25px}
-dialog{width:min(760px,100%);max-width:none;height:100%;max-height:none;margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink)}
-#seebar{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
-#pages{display:grid;gap:12px;padding:0 16px 32px}#pages img,#pages canvas{width:100%;height:auto;display:block;background:#fff}
+#home{padding:0;gap:0;background:#fff}
+#hero{background:var(--coral);padding:36px 24px 28px;display:grid;gap:6px}
+#hero b{display:block;font-size:clamp(58px,18vw,72px);line-height:1;font-weight:800;letter-spacing:-.035em}
+#list{padding:6px 24px}
+.thing{min-height:0;padding:16px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;gap:9px;text-align:left}
+.thing:last-child{border:0}.thing b{display:flex;justify-content:space-between;gap:14px;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.thing small{font-size:15px;font-weight:400;color:var(--soft)}.soon .bar i{background:var(--coral)}.soon small{color:#B02E0C;font-weight:700}
+#how{padding:26px 24px;display:grid;gap:18px;margin:0;list-style:none;counter-reset:n}#how li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;font-size:18px}#how li::before{content:counter(n);width:40px;height:40px;border-radius:50%;background:var(--pale);display:grid;place-items:center;font-weight:800}
+#undobox{margin:0 24px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}#undobox button{width:auto;min-height:44px;font-size:16px}
+#dock{position:sticky;bottom:0;margin-top:auto;background:#fff;padding:14px 24px max(24px,env(safe-area-inset-bottom));display:flex;gap:10px}#dock .file{flex:1}#plus{width:60px;padding:0;flex:none}
 </style>
 <main>
-<section class="card" id="mine" hidden>
-<h2>My stuff</h2>
+<section class="view on" id="home">
+<div id="hero"><h1 id="h-home" tabindex="-1" style="font-size:18px;line-height:1.3;font-weight:700;letter-spacing:0">You could still claim on</h1><b id="sum0">£0</b><p id="herosub"></p></div>
+<ol id="how"><li>Snap a receipt or add a screenshot</li><li>See if you can still get your money back</li><li>Send the shop a letter we write for you</li></ol>
 <div id="list"></div>
-<div class="row" id="undobox" hidden><p class="soft" id="undomsg" role="status" style="align-self:center"></p><button type="button" id="undo">Undo</button></div>
-<p class="soft">Tap something to check it or write the letter. It's only saved on this device, so deleting the app deletes this list.</p>
+<div id="undobox" class="note" hidden><span id="undomsg" role="status"></span><button type="button" id="undo">Undo</button></div>
+<p class="small" style="padding:0 24px 18px">Everything stays on this device, so deleting the app deletes it too. For faulty things from UK shops. General information, not legal advice. <a href="https://www.citizensadvice.org.uk/consumer/">Get help from Citizens Advice</a></p>
+<div id="dock"><div class="file"><input type="file" id="cam" accept="image/*" capture="environment" aria-label="Snap a receipt"><span class="btn main" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l1.5-2.5h5L15 7h4v11H3z"/><circle cx="11" cy="12" r="3.2"/></svg>Snap a receipt</span></div>
+<button type="button" id="plus" aria-label="Other ways to add something"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 </section>
-<div class="col">
-<section class="card">
-<h2>What did you buy?</h2>
-<div class="up cam"><input type="file" id="cam" accept="image/*" capture="environment"><label for="cam">Take a photo of a receipt</label></div>
-<div class="up"><input type="file" id="files" accept="image/*,application/pdf,.pdf" multiple><label for="files">Add a screenshot or PDF</label></div>
-<label for="email">Or paste the order email, including the sender and date at the top if you can. You can also skip this and fill in the details below.
-<textarea id="email" rows="6" spellcheck="false" placeholder="Paste the whole email here"></textarea></label>
-<div class="row"><button class="main" type="button" id="read">Read the email</button><button type="button" id="clear">Clear the form</button></div>
-<p id="msg" role="status" hidden></p>
-<details id="seen" hidden><summary>Something wrong? See the text it read</summary><pre id="seentext"></pre></details>
-<div id="picks" hidden><p class="soft" style="margin-bottom:8px">More than one item. Which one is faulty?</p><div class="row" id="pickrow"></div></div>
-<label for="item">Item<input id="item"></label>
-<label for="shop">Shop<input id="shop"></label>
-<div class="two">
-<label for="date">Date you got it<input id="date" type="date"></label>
-<label for="price">Price paid (£)<input id="price" inputmode="decimal"></label>
-</div>
-<div class="two">
-<label for="paid">Paid with<select id="paid"><option>Debit card</option><option>Credit card</option><option>Something else</option></select></label>
-<label for="place">You live in<select id="place"><option value="6">England, Wales or NI</option><option value="5">Scotland</option></select></label>
-</div>
-<label for="order"><span id="reflabel">Order number, if you have it</span><input id="order"></label>
-<div id="rec"><p class="soft" id="reclabel">Receipt</p><div class="row" id="thumbs"></div>
-<div class="up slim"><input type="file" id="attach" accept="image/*,application/pdf,.pdf" multiple><label for="attach" id="attachlabel">Attach a receipt</label></div></div>
-<button type="button" id="save">Save to My stuff</button>
-<p class="soft" id="savemsg" role="status" hidden></p>
+
+<section class="view" id="add">
+<button type="button" class="back" aria-label="Back"></button>
+<h1 tabindex="-1">Add something you bought</h1>
+<p class="note msg" role="status" hidden></p>
+<div class="file"><input type="file" id="files" accept="image/*,application/pdf,.pdf" multiple aria-label="Add a screenshot, photo or PDF"><span class="btn main" aria-hidden="true">Add a screenshot or PDF</span></div>
+<button type="button" id="typeit">Type it in myself</button>
+<label for="email" style="display:grid;gap:8px;font-weight:700">Or paste the order email
+<textarea id="email" rows="6" spellcheck="false" placeholder="Include the sender and date if you can"></textarea></label>
+<button type="button" id="read">Read the email</button>
 </section>
-<section class="card">
-<h2>What's wrong with it?</h2>
-<div class="row" id="chips"></div>
-<label for="fault">In your own words<textarea id="fault" rows="3"></textarea></label>
-<label for="tried">Has the shop already tried to repair or replace it?<select id="tried"><option value="no">No, not yet</option><option value="yes">Yes, and it's still faulty</option></select></label>
-<label for="me">Your name, for the letter<input id="me" autocomplete="name"></label>
-</section>
-</div>
+
 <style>
-#verdict{background:var(--hero);color:#fff;border-radius:20px;padding:22px;display:grid;gap:8px}
-#verdict h2{font-size:26px;line-height:1.2}#verdict p{color:#D5DDEB}
-#steps{background:var(--card);border-radius:20px;overflow:hidden}
-#steps div{padding:14px 20px;border-top:1px solid var(--line);color:var(--soft)}
-#steps div:first-child{border:0}
-#steps b{display:flex;justify-content:space-between;gap:12px;font-weight:600}
-#steps p{font-size:15px}
-#steps .on{background:var(--here);color:var(--ink)}#steps .on b{font-weight:800}
-ul{margin:0;padding-left:20px;display:grid;gap:8px}
+#reading,#check,#pick{background:var(--coral)}
+#reading{justify-content:center}#busytrack{height:14px;border-radius:7px;background:#fff;overflow:hidden}#busybar{height:100%;width:6%;border-radius:7px;background:var(--ink);transition:width .3s}
+.slip{background:#fff;border-radius:6px 6px 0 0;padding:18px 20px 12px;font-family:'DM Mono',monospace}
+.slip label{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px}.slip label>span{flex:none}.slip label.wide{display:block;padding-top:6px}
+.slip input,.slip select{border:0;border-radius:0;padding:4px 0;background:none;font:500 17px 'DM Mono',monospace;text-align:right}
+.slip select{appearance:none;-webkit-appearance:none;text-align-last:right;text-overflow:ellipsis}.slip input[type=date]{appearance:none;-webkit-appearance:none;height:48px}.slip input::-webkit-date-and-time-value{text-align:right;margin:0}
+.slip input:focus,.slip select:focus{outline:0;background:var(--pale);box-shadow:0 0 0 6px var(--pale)}.slip .wide input{text-align:left}.slip #shop{text-align:center;font-size:21px}
+.slip ::placeholder{color:#B02E0C;opacity:1}.slip hr{border:0;border-top:2px dashed #B8C0CF;margin:8px 0}.slip .total,.slip .total input{font-size:25px;font-weight:500}
+#rec{display:grid;gap:12px}#thumbs{display:flex;flex-wrap:wrap;gap:14px}.thumb{position:relative}.thumb .see{width:84px;height:104px;padding:0;overflow:hidden;border-radius:12px;background:#fff}.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.thumb .rm{position:absolute;top:-12px;right:-12px;width:44px;min-height:44px;padding:0;border:0}.thumb .rm span{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:18px;line-height:25px}
+#pickrow{display:grid;gap:10px}.big{min-height:64px;border:0;border-radius:18px;background:#fff;justify-content:space-between;text-align:left;font-weight:600}.big span{overflow-wrap:anywhere}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:16px;text-decoration:underline}#seentext{margin:0;padding:14px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:12px;font:14px/1.5 'DM Mono',monospace}
 </style>
-<div class="col">
-<section id="verdict" aria-live="polite"><h2 id="vh"></h2><p id="vp"></p></section>
-<section id="steps" aria-label="How your rights change over time"></section>
-<section class="card"><h2>Before you send it</h2><ul id="tips"></ul></section>
-<section class="card" id="need" hidden><h2>Your letter</h2><p class="soft">Choose which item is faulty first, then your letter will show here.</p></section>
-<section class="card" id="lettercard">
-<h2>Your letter</h2>
-<label for="letter">Edit it here. Changing the details above rewrites it.<textarea id="letter" rows="19"></textarea></label>
+<section class="view" id="reading"><h1 tabindex="-1">Reading your receipt</h1><div id="busytrack"><div id="busybar"></div></div><p id="busymsg" role="status">The first one can take up to a minute.</p></section>
+
+<section class="view" id="pick">
+<button type="button" class="back" aria-label="Back"></button>
+<h1 tabindex="-1">Which one's the problem?</h1>
+<div id="pickrow"></div>
+<div class="end"><button type="button" class="main" id="saveall">Save them all for later</button><button type="button" id="notlisted">It's not listed</button></div>
+</section>
+
+<section class="view" id="check">
+<button type="button" class="back" aria-label="Back"></button>
+<h1 tabindex="-1" id="checkh">Got it. Look right?</h1>
+<p class="note msg" role="status" hidden></p>
+<div class="slip">
+<input id="shop" aria-label="Shop" placeholder="Add the shop" autocomplete="off">
+<hr>
+<label class="wide" for="item"><span>Item</span><input id="item" placeholder="Add what you bought" autocomplete="off"></label>
+<label for="date"><span>Got it on</span><input id="date" type="date"></label>
+<label for="order"><span id="reflabel">Order no.</span><input id="order" placeholder="Optional" autocomplete="off"></label>
+<label for="paid"><span>Paid with</span><select id="paid"><option>Debit card</option><option>Credit card</option><option>Something else</option></select></label>
+<label for="place"><span>You live in</span><select id="place"><option value="6">England, Wales, NI</option><option value="5">Scotland</option></select></label>
+<hr>
+<label class="total" for="price"><span>PAID £</span><input id="price" inputmode="decimal" placeholder="0.00" autocomplete="off"></label>
+</div>
+<svg aria-hidden="true" width="100%" height="14" style="margin-top:-20px;display:block"><defs><pattern id="z" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 0h28L14 14z" fill="#fff"/></pattern></defs><rect width="100%" height="14" fill="url(#z)"/></svg>
+<p style="text-align:center;font-size:16px">Tap any line to change it</p>
+<div id="rec"><p id="reclabel" style="font-weight:700">Your receipt</p><div id="thumbs"></div>
+<div class="file"><input type="file" id="attach" accept="image/*,application/pdf,.pdf" multiple aria-label="Attach a receipt"><span class="btn" id="attachlabel" aria-hidden="true">Attach a receipt</span></div></div>
+<details id="seen" hidden><summary>Something wrong? See the text it read</summary><pre id="seentext"></pre></details>
+<p class="note" id="savemsg" role="status" hidden></p>
+<div class="end"><button type="button" class="main" id="broken">It's broken, help me claim</button><button type="button" id="save">Just save it for later</button><button type="button" id="remove" style="border:0" hidden>Remove from my stuff</button></div>
+</section>
+
+<style>
+.q{background:var(--ink);color:#fff}.q :focus-visible{outline-color:var(--amber)}.q .back,.q button:not(.big):not(.go){color:#fff;border-color:#fff}.q .big{color:var(--ink)}.q .big[aria-pressed=true]{background:var(--coral);font-weight:700}.go{background:var(--coral);color:var(--ink);border:0}
+.top{display:flex;align-items:center;gap:12px}.top .back{margin-bottom:0}.top div{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.top i{height:8px;border-radius:4px;background:#3A4766}.top i.done{background:var(--coral)}
+.sum{background:#26345A;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;gap:14px;font-weight:700}.sum small{display:block;font-size:15px;font-weight:400;color:#D5DDEB}
+.opts{display:grid;gap:10px}.q .note{color:var(--ink)}.q label{display:grid;gap:8px;font-weight:600}
+</style>
+<section class="view q" id="fault1">
+<div class="top"><button type="button" class="back" aria-label="Back"></button><div role="img" aria-label="Step 1 of 4"><i class="done"></i><i></i><i></i><i></i></div></div>
+<div class="sum"></div>
+<h1 tabindex="-1">What's gone wrong?</h1>
+<div class="opts" id="chips"></div>
+<label for="fault">Say what actually happened<textarea id="fault" rows="3" placeholder="Pick one above, or write your own"></textarea></label>
+<p class="note" id="faultmsg" role="status" hidden>Tell us what's wrong first, so it can go in the letter.</p>
+<div class="end"><button type="button" class="go" id="next1">Next</button></div>
+</section>
+<section class="view q" id="fault2">
+<div class="top"><button type="button" class="back" aria-label="Back"></button><div role="img" aria-label="Step 2 of 4"><i class="done"></i><i class="done"></i><i></i><i></i></div></div>
+<div class="sum"></div>
+<h1 tabindex="-1">Has the shop already had a go at fixing it?</h1>
+<div class="opts" id="triedrow"><button type="button" class="big" data-v="no">No, not yet</button><button type="button" class="big" data-v="yes">Yes, and it's still faulty</button></div>
+<select id="tried" hidden aria-hidden="true"><option value="no">No</option><option value="yes">Yes</option></select>
+</section>
+<section class="view q" id="fault3">
+<div class="top"><button type="button" class="back" aria-label="Back"></button><div role="img" aria-label="Step 3 of 4"><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div></div>
+<div class="sum"></div>
+<h1 tabindex="-1">What's your name?</h1>
+<label for="me">It goes at the bottom of the letter<input id="me" autocomplete="name" enterkeyhint="done"></label>
+<div class="end"><button type="button" class="go" id="next3">Write my letter</button></div>
+</section>
+
+<style>
+#result{padding-top:0}#verdict{background:var(--coral);margin:0 -24px;padding:20px 24px 28px;display:grid;gap:12px}#verdict p{font-size:18px}
+#steps{display:grid}#steps div{padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft)}#steps div:last-child{border:0}#steps b{display:flex;justify-content:space-between;gap:12px;font-weight:600}#steps p{font-size:16px}
+#steps .on{background:var(--pale);color:var(--ink);margin:0 -24px;padding:16px 24px;border:0}#steps .on b{font-weight:800}
+#lettercard{display:grid;gap:14px}#tips{margin:0;padding-left:20px;display:grid;gap:8px;font-size:16px}
+dialog{width:min(760px,100%);max-width:none;height:100%;max-height:none;margin:auto;padding:0;border:0;background:#fff;color:var(--ink)}
+#seebar{position:sticky;top:0;display:flex;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:#fff}#seebar button{min-height:48px}
+#pages{display:grid;gap:12px;padding:0 16px 32px}#pages img,#pages canvas{width:100%;height:auto;display:block;border:1px solid var(--line)}
+</style>
+<section class="view" id="result">
+<div id="verdict"><button type="button" class="back" aria-label="Back"></button><h1 tabindex="-1" id="vh"></h1><p id="vp"></p></div>
+<div id="lettercard"><h2>Your letter</h2>
+<textarea id="letter" rows="17" aria-label="Your letter"></textarea>
 <button class="main" type="button" id="send" hidden>Send letter and receipt</button>
 <button class="main" type="button" id="copy">Copy letter</button>
-<p class="soft" id="copied" role="status">Paste it into your own email and attach the order email or receipt.</p>
+<p class="small" id="copied" role="status"></p></div>
+<p id="need" hidden></p>
+<h2>Where you stand</h2><div id="steps" style="margin-top:-12px"></div>
+<h2>Before you send it</h2><ul id="tips"></ul>
+<p class="small">General information, not legal advice. Covers physical items, not cars, services, downloads or private sellers. Rules checked against <a href="https://www.which.co.uk/consumer-rights/regulation/consumer-rights-act">Which?</a></p>
+<div class="end"><button type="button" id="save2">Save this to my stuff</button><button type="button" id="done">Back to my stuff</button></div>
 </section>
-</div>
 </main>
 <dialog id="viewer" aria-label="Your receipt"><div id="seebar"><button type="button" id="shareone">Share</button><button class="main" type="button" id="closeview">Close</button></div><div id="pages"></div></dialog>
-<footer style="padding-bottom:40px"><p class="soft">A test version giving general information, not legal advice. It covers physical items only, not cars, services, downloads or private sellers. Rules checked against <a href="https://www.which.co.uk/consumer-rights/regulation/consumer-rights-act">Which?</a>. For help with a real dispute, try <a href="https://www.citizensadvice.org.uk/consumer/">Citizens Advice</a>.</p></footer>
 <script id="logic">
 const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 function mk(y,m,d){y=+y;if(y<100)y+=2000;const x=new Date(y,m,+d);return x.getMonth()===m&&x.getDate()===+d&&y>2000?x:null}
@@ -217,6 +250,14 @@ if(today<=r)return 0;if(today<=addMonths(d,6))return 1;if(today<=addMonths(d,yea
 <script>
 {
 const $=i=>document.getElementById(i);
+const TOP={home:'#FF6B4A',add:'#FFFFFF',reading:'#FF6B4A',pick:'#FF6B4A',check:'#FF6B4A',fault1:'#14213D',fault2:'#14213D',fault3:'#14213D',result:'#FF6B4A'};
+let view0='home';
+function show(v){if(!TOP[v])v='home';view0=v;for(const e of document.querySelectorAll('.view'))e.classList.toggle('on',e.id===v);
+$('theme').content=TOP[v];document.documentElement.style.background=document.body.style.background=v==='result'||v==='home'?'#FFFFFF':TOP[v];if(v==='home')drawList();
+scrollTo(0,0);$(v).querySelector('h1')?.focus({preventScroll:true})}
+function go(v,swap){history[swap||view0==='reading'?'replaceState':'pushState']({v},'');show(v)}
+addEventListener('popstate',e=>{const v=e.state?.v||'home';show(v==='reading'?'home':v)});
+for(const b of document.querySelectorAll('.back')){b.innerHTML='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=()=>history.state?.v&&history.state.v!=='home'?history.back():go('home')}
 const now=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 const day=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -231,11 +272,13 @@ const guess=n=>/\b(trainers?|shoes?|boots?|sandals?|heels|loafers?|slippers?)\b/
 let cur=null,pick=false,ref='order',shown='';
 const mine=()=>cur&&$('item').value.trim()===cur.name?cur:null;
 const set=()=>[...SETS[mine()?.kind||guess($('item').value)],DESC];
-function chips(){const k=mine()?.kind||guess($('item').value);if(k===shown)return;shown=k;$('chips').replaceChildren(...set().map((f,i)=>{const b=el('button',f[0]);b.type='button';b.dataset.i=i;return b}))}
+function chips(){const k=mine()?.kind||guess($('item').value);if(k===shown){for(const b of $('chips').children)b.setAttribute('aria-pressed',set()[b.dataset.i][1]===$('fault').value.trim());return}shown=k;$('chips').replaceChildren(...set().map((f,i)=>{const b=el('button',f[0]);b.type='button';b.className='big';b.dataset.i=i;return b}));chips()}
 const el=(t,s)=>{const e=document.createElement(t);e.textContent=s;return e};
 
 function draw(){
-if($('item').value.trim())pick=false;chips();for(const b of $('pickrow').children)b.setAttribute('aria-pressed',b.item===mine());saveLabel();
+for(const e of document.querySelectorAll('.sum')){const l=el('div',$('item').value.trim()||'Your item'),d=getDate();l.append(el('small',[$('shop').value.trim(),d&&d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})].filter(Boolean).join(', ')));const c=$('price').value.trim();e.replaceChildren(l,...(c?[el('span','£'+c.replace(/^£/,'').replace(/\.00$/,''))]:[]))}
+$('save2').hidden=!!openId;
+if($('item').value.trim())pick=false;chips();saveLabel();
 const d=getDate(),yrs=+$('place').value,t=now(),s=stage(d,t,yrs),failed=$('tried').value==='yes';
 const cost=parseFloat($('price').value.replace(/[£,\s]/g,''));
 let h,p;
@@ -254,7 +297,7 @@ if($('paid').value==='Credit card'&&cost>100&&cost<=30000)tips.push('You paid ov
 if($('paid').value==='Debit card'&&(s===0||s===1))tips.push('If the shop refuses, ask your bank about chargeback soon. It has its own time limits.');
 if(s>=0)tips.push('Check for a manufacturer guarantee too. It can be easier than arguing over your legal rights.');
 $('tips').replaceChildren(...tips.map(x=>el('li',x)));
-$('lettercard').hidden=s<0||s===3||pick;$('need').hidden=!pick||s<0||s===3;
+$('lettercard').hidden=s<0||s===3||pick;
 if(s<0||s===3||pick)return;
 const v=(i,b)=>$(i).value.trim()||b;
 let ask;
@@ -280,7 +323,7 @@ I've attached my proof of purchase. Could you reply within 14 days?
 
 Thanks,
 ${v('me','[your name]')}`;
-$('copied').textContent='Paste it into your own email and attach the order email or receipt.';
+$('copied').textContent=$('send').hidden?'Paste it into your own email and attach the order email or receipt.':'You just need to add the shop\'s email address.';
 }
 // My stuff: kept in this browser only.
 const KEY='still-claim-things';let openId=null,removed=null;
@@ -292,27 +335,31 @@ if(s===-1)return{s,text:'Add the date to see your rights',left:1e8};if(s===-2)re
 if(s===3)return{s,text:'Probably too late to claim',left:1e9};
 const e=s===0?new Date(d.getFullYear(),d.getMonth(),d.getDate()+30):addMonths(d,s===1?6:y*12),left=Math.round((e-t)/864e5),n=left===0?'today is the last day':left===1?'1 day left':left+' days left';
 const when=s===2?e.toLocaleDateString('en-GB',{month:'short',year:'numeric'}):e.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-return{s,left,text:(s===0?'Full refund if faulty until ':s===1?'Stronger rights until ':'You may be able to claim until ')+when+(left<=30?', '+n:'')}}
+const all=Math.round((e-d)/864e5);return{s,left,frac:s===1?left/Math.round((e-new Date(d.getFullYear(),d.getMonth(),d.getDate()+30))/864e5):left/all,text:(s===0?'Full refund if faulty until ':s===1?'Stronger rights until ':'You may be able to claim until ')+when+(left<=30?', '+n:'')}}
 function drawList(){const a=things().map(x=>({x,d:deadline(x)})).sort((p,q)=>p.d.left-q.d.left);
-$('mine').hidden=!a.length&&!removed;
-$('list').replaceChildren(...a.map(({x,d})=>{const row=el('div','');row.className='thing'+(d.left<=14?' soon':'');
-const b=el('button','');b.type='button';b.className='open';const sp=el('span',x.item);sp.append(el('small',d.text+(x.pics?.length?'. Receipt saved':'')));b.append(sp);if(x.price)b.append(el('i','£'+String(x.price).replace(/\.00$/,'')));b.onclick=()=>openThing(x.id);
-const k=el('button','×');k.type='button';k.className='del';k.setAttribute('aria-label','Remove '+x.item);k.onclick=()=>{const all=things();removed=all.find(y=>y.id===x.id);if(!keep(all.filter(y=>y.id!==x.id)))return;if(openId===x.id)setOpen(null);$('undomsg').textContent='Removed '+x.item+'.';$('undobox').hidden=false;drawList();$('undo').focus()};
-row.append(b,k);return row}))}
+const live=a.filter(p=>p.d.s>=0&&p.d.s<3),sum=live.reduce((t,p)=>t+(parseFloat(p.x.price)||0),0),n=live.length;
+$('how').hidden=!!a.length;$('list').hidden=!a.length;
+$('h-home').textContent=!a.length?'Something broken?':n?'You could still claim on':'Nothing left to claim on';
+$('sum0').textContent=!a.length?'Oi.':sum?'£'+sum.toLocaleString('en-GB',{minimumFractionDigits:sum%1?2:0,maximumFractionDigits:2}):n+(n===1?' thing':' things');
+$('herosub').textContent=!a.length?"You might still be able to get your money back, even if the warranty's run out.":n===1?'if it turns out to be faulty':n?`if any of your ${n} things turn out faulty`:'Add something newer to keep track of it';
+$('list').replaceChildren(...a.map(({x,d})=>{const b=el('button','');b.type='button';b.className='thing'+(d.left<=14?' soon':'');
+const t=el('b',''),g=el('div',''),f=el('i','');t.append(el('span',x.item));if(x.price)t.append(el('span','£'+String(x.price).replace(/\.00$/,'')));
+g.className='bar';f.style.width=Math.max(d.frac?3:0,Math.min(100,(d.frac||0)*100))+'%';g.append(f);b.append(t,g,el('small',d.text+(x.pics?.length?'. Receipt saved':'')));b.onclick=()=>openThing(x.id);return b}))}
+$('remove').onclick=()=>{const all=things();removed=all.find(y=>y.id===openId);if(!removed||!keep(all.filter(y=>y.id!==openId)))return;setOpen(null);$('undomsg').textContent='Removed '+removed.item;$('undobox').hidden=false;go('home')};
 $('undo').onclick=()=>{if(removed)keep([...things(),removed]);removed=null;$('undobox').hidden=true;drawList()};
 function setOpen(id){openId=id;$('savemsg').hidden=true;saveLabel()}
-function saveLabel(){const n=$('pickrow').children.length;$('save').textContent=openId?'Save changes':pick&&n>1?`Save all ${n} items`:'Save to My stuff'}
+function saveLabel(){$('save').textContent=openId?'Save changes':'Just save it for later';$('remove').hidden=!openId;$('saveall').textContent=`Save all ${$('pickrow').children.length} for later`}
 function openThing(id){const x=things().find(y=>y.id===id);if(!x)return;
-cur=null;pick=false;$('picks').hidden=true;$('pickrow').replaceChildren();$('seen').hidden=true;say('');$('email').value='';
+cur=null;pick=false;$('pickrow').replaceChildren();$('seen').hidden=true;say('');$('email').value='';
 for(const k of['item','shop','date','price','order'])$(k).value=x[k]||'';$('paid').value=x.paid||'Debit card';$('place').value=x.place||'6';setRef(x.ref||'order');$('fault').value='';$('tried').value='no';
-setOpen(id);att=[];drawAtt();loadAtt(x);draw();$('verdict').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+setOpen(id);att=[];drawAtt();loadAtt(x);draw();$('checkh').textContent='Here\'s what you saved';go('check')}
 let saving=false;
-$('save').onclick=async()=>{if(saving)return;saving=true;try{await save()}finally{saving=false}};
+$('save').onclick=$('saveall').onclick=$('save2').onclick=async()=>{if(saving)return;saving=true;try{await save()}finally{saving=false}};
 async function save(){
 const note=t=>{$('savemsg').textContent=t;$('savemsg').hidden=false};
 const base={shop:$('shop').value.trim(),date:$('date').value,order:$('order').value.trim(),ref,paid:$('paid').value,place:$('place').value};
 const list=pick&&$('pickrow').children.length>1?[...$('pickrow').children].map(b=>({item:b.item.name,price:b.item.price})):[{item:$('item').value.trim(),price:$('price').value.replace(/[£,\s]/g,'')}];
-if(!list[0].item){note('Add the item name first.');$('item').focus();return}
+if(!list[0].item){if(view0!=='check')go('check');note('Add the item name first.');$('item').focus();return}
 let lost=false;try{for(const a of att)if(!a.id){const id=newId();await box('readwrite',b=>b.put({name:a.name,type:a.blob.type,buf:a.buf},id));a.id=id}}catch{lost=true}
 base.pics=att.filter(a=>a.id).map(a=>a.id);
 const all=things(),same=(p,q)=>['item','shop','date'].every(k=>String(p[k]||'').toLowerCase()===String(q[k]||'').toLowerCase());let id=null;
@@ -321,7 +368,10 @@ if(i>=0){all[i]={...all[i],...y};id=all[i].id}else{id=newId();all.push({id,...y}
 if(!keep(all)){note("Couldn't save it. Your browser may be in private mode or out of space.");return}
 navigator.storage?.persist?.().catch(()=>{});
 if(list.length===1)setOpen(id);removed=null;$('undobox').hidden=true;drawList();
-note((list.length>1?`Saved ${list.length} items.`:'Saved.')+(lost?" But the receipt picture couldn't be kept, so hang on to the original.":'')+(base.date?'':' Add the date you got it to see how long you have.'))}
+pick=false;const bad=lost?"But the receipt picture couldn't be kept, so hang on to the original.":'';
+if(view0==='result'){draw();$('copied').textContent='Saved to your stuff. '+bad;return}
+if(bad){note('Saved. '+bad);if(view0!=='check')go('check');return}
+go('home')}
 // Receipt pictures: kept in this browser's own database, linked from each saved item.
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let att=[],dbp=null,viewing=null,urls=[];
@@ -337,7 +387,7 @@ att=replace?got:[...att,...got];drawAtt();return got.length}
 async function loadAtt(x){const id=x.id,got=[];for(const k of x.pics||[]){try{const v=await box('readonly',b=>b.get(k));if(v)got.push({id:k,name:v.name,blob:new Blob([v.buf],{type:v.type}),buf:v.buf})}catch{}}
 if(openId===id){att=got;drawAtt()}}
 function drawAtt(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
-$('reclabel').hidden=!att.length;$('attachlabel').textContent=att.length?'Add another page':'Attach a receipt';$('send').hidden=!(att.length&&canShare(att));$('copy').className=$('send').hidden?'main':'';
+$('reclabel').hidden=!att.length;$('attachlabel').textContent=att.length?'Add another page':'Attach a receipt';$('send').hidden=!(att.length&&canShare(att));$('copy').className=$('send').hidden?'main':'';$('copied').textContent='';
 $('thumbs').replaceChildren(...att.map((a,i)=>{const w=el('div','');w.className='thumb';const b=el('button','');b.type='button';b.className='see';b.setAttribute('aria-label',`View receipt ${i+1}`);
 if(a.blob.type==='application/pdf')b.textContent='PDF';else{const m=new Image();m.alt='';m.src=URL.createObjectURL(a.blob);urls.push(m.src);b.append(m)}
 b.onclick=()=>view(a);const k=el('button','');k.type='button';k.className='rm';k.setAttribute('aria-label',`Remove receipt ${i+1}`);k.append(el('span','×'));
@@ -350,25 +400,26 @@ if(a.blob.type!=='application/pdf'){const m=new Image();m.alt='Your receipt';m.s
 URL.revokeObjectURL(u);try{const doc=await pdfDoc(a.blob);for(let n=1;n<=Math.min(doc.numPages,8);n++){const pg=await doc.getPage(n),v=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(viewing!==a)return;$('pages').append(c)}}catch{$('pages').append(el('p',"This PDF can't be shown here. Use the button above to open it elsewhere."))}}
 $('closeview').onclick=()=>$('viewer').close();$('viewer').onclose=()=>{viewing=null;$('pages').replaceChildren()};
 $('shareone').onclick=()=>{const a=viewing;if(!a)return;if(canShare([a]))share({files:asFiles([a])});else{const l=el('a','');l.href=URL.createObjectURL(a.blob);l.download=a.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5e3)}};
-$('attach').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const n=await hold(fs,false);$('savemsg').textContent=n?(openId?'Tap Save changes to keep this.':'Attached. Tap Save to keep it.'):"That file couldn't be opened. Try a photo, screenshot or PDF.";$('savemsg').hidden=false};
+$('attach').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const n=await hold(fs,false);$('savemsg').textContent=n?(openId?'Tap Save changes to keep this.':'Attached. Save it to keep it.'):"That file couldn't be opened. Try a photo, screenshot or PDF.";$('savemsg').hidden=false};
 $('send').onclick=async()=>{const t=$('letter').value,m=t.match(/^Subject: (.*)\n+/),ok=await share({title:m?m[1]:'',text:m?t.slice(m[0].length):t,files:asFiles(att)});if(!ok)$('copied').textContent="Couldn't open sharing. Copy the letter instead."};
 // Clear out pictures that no saved item uses any more.
 async function sweep(){try{const used=new Set(things().flatMap(x=>x.pics||[]));for(const k of await box('readonly',b=>b.getAllKeys()))if(!used.has(k))await box('readwrite',b=>b.delete(k))}catch{}}
-function setRef(k){ref=k;$('reflabel').textContent=k[0].toUpperCase()+k.slice(1)+' number, if you have it'}
-function say(x){$('msg').hidden=!x;$('msg').textContent=x}
+function setRef(k){ref=k;$('reflabel').textContent={order:'Order no.',transaction:'Transaction',receipt:'Receipt no.'}[k]||'Order no.'}
+function say(x){for(const e of document.querySelectorAll('.msg')){e.hidden=!x;e.textContent=x}if(x)$('busymsg').textContent=x}
+function blank(){setOpen(null);cur=null;pick=false;att=[];drawAtt();$('pickrow').replaceChildren();for(const i of['item','shop','date','price','order','fault'])$(i).value='';$('tried').value='no';setRef('order');$('seen').hidden=true;$('seentext').textContent='';say('');draw()}
 function use(i){setOpen(null);cur=i;pick=false;$('item').value=i.name;$('price').value=i.price;draw()}
 $('read').onclick=()=>{
-const text=$('email').value;if(!text.trim()){say('Paste an email first, or fill in the details below.');return}
+const text=$('email').value;if(!text.trim()){say('Paste an email first.');return}
 apply(parse(text,now()))};
 function apply(r){att=[];drawAtt();const miss=[];
 const many=r.items.length>1,one=many?{name:'',price:''}:r.items[0]||{name:'',price:r.total};
 $('fault').value='';$('tried').value='no';setRef(r.ref||'order');
 $('shop').value=r.shop;$('order').value=r.order;$('date').value=r.date?iso(r.date):'';
 if(!many&&!one.name)miss.push('the item');if(!r.shop)miss.push('the shop');if(!r.date)miss.push('the date');if(!many&&!one.price)miss.push('the price');
-$('picks').hidden=!many;
-$('pickrow').replaceChildren(...r.items.map(i=>{const b=el('button',i.name+(i.price?', £'+i.price:''));b.type='button';b.item=i;b.style.cssText='height:auto;padding:10px 14px;text-align:left';b.onclick=()=>use(i);return b}));
+$('pickrow').replaceChildren(...r.items.map(i=>{const b=el('button','');b.type='button';b.className='big';b.item=i;b.append(el('span',i.name),el('span',i.price?'£'+i.price.replace(/\.00$/,''):''));b.onclick=()=>{use(i);go('check')};return b}));
 use(one);if(many){pick=true;draw()}
-say((r.guess?'The date had no year, so check I guessed it right. ':'')+(miss.length?`Couldn't find ${miss.length>1?miss.slice(0,-1).join(', ')+' or '+miss[miss.length-1]:miss[0]}. Please add ${miss.length>1?'them':'it'} below.${r.date?'':' For emails, the date is usually at the top, next to the sender.'}`:many?'Got it. Now tap the faulty item, and check the rest.':'Got it. Check the details below, because it can make mistakes.'));
+say((r.guess?'The date had no year, so check I guessed it right. ':'')+(miss.length?`Couldn't find ${miss.length>1?miss.slice(0,-1).join(', ')+' or '+miss[miss.length-1]:miss[0]}. Please add ${miss.length>1?'them':'it'} to the receipt.${r.date?'':' For emails, the date is usually at the top, next to the sender.'}`:'It can make mistakes, so check each line.'));
+$('checkh').textContent=miss.length?'Nearly there':'Got it. Look right?';go(many?'pick':'check');
 }
 
 const src=n=>$('lib-'+n).textContent,link=(...n)=>URL.createObjectURL(new Blob([n.map(src).join('\n;\n')],{type:'text/javascript'}));
@@ -387,7 +438,7 @@ let ocr=null;
 async function getOcr(){
 if(!ocr){ocr=(async()=>{await load('ocr');if(!window.OCR_ENG)await load('english');
 const data=Uint8Array.from(atob(window.OCR_ENG),c=>c.charCodeAt(0));
-const w=await Tesseract.createWorker([{code:'eng',data}],1,{workerBlobURL:false,workerPath:link('core','worker'),cacheMethod:'none',logger:m=>{if(m.status==='recognizing text')say(`Reading it. ${Math.round(m.progress*100)}% done.`)}});
+const w=await Tesseract.createWorker([{code:'eng',data}],1,{workerBlobURL:false,workerPath:link('core','worker'),cacheMethod:'none',logger:m=>{if(m.status==='recognizing text')$('busybar').style.width=Math.max(6,m.progress*100)+'%'}});
 await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return w})();ocr.catch(()=>{ocr=null})}
 return ocr}
 // Greys the picture, flips dark screenshots, sizes the text well, and cuts long screenshots into parts.
@@ -407,22 +458,32 @@ async function readPics(fs){let t='';const w=await getOcr();for(const f of fs){l
 if(before.length){const tail=new Set(before.slice(-8));while(L.length&&tail.has(L[0]))L.shift()}before=L;t+=L.join('\n')+'\n'}}return t}
 let busy=false;
 async function readFiles(list){
-const fs=[...list];if(!fs.length||busy)return;busy=true;$('files').disabled=$('cam').disabled=true;$('read').disabled=true;say('Reading it. The first one can take up to a minute.');
+const fs=[...list];if(!fs.length||busy)return;busy=true;$('files').disabled=$('cam').disabled=true;$('read').disabled=true;const from=view0;$('busybar').style.width='6%';$('busymsg').textContent='The first one can take up to a minute.';go('reading');
 try{
 let text='';
 for(const f of fs){if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const d=await readPdf(f);text+=d.text;if(d.pics.length)text+=await readPics(d.pics)}else text+=await readPics([f])}
 $('seentext').textContent=text.replace(/ {3,}/g,'   ');$('seen').hidden=!text.trim();const a=parse(text,now());
-if(!a.items.length&&!a.date&&!a.total)say("I couldn't find a purchase in that. Try a clearer screenshot, or fill in the details below.");
+if(!a.items.length&&!a.date&&!a.total){blank();$('seentext').textContent=text;$('seen').hidden=!text.trim();say("I couldn't find a purchase in that, so fill in the receipt yourself. The picture will still be saved.");$('checkh').textContent='What did you buy?';go('check')}
 else apply(a);
 await hold(fs,true);
-}catch(e){say("That file couldn't be read. Please paste the email text or fill in the details below.")}
+}catch(e){if(from==='add')history.back();else go('add');say("That file couldn't be read. Try another one, paste the email or type it in.")}
 finally{busy=false;$('files').disabled=$('cam').disabled=false;$('read').disabled=false;$('files').value=$('cam').value=''}}
 $('cam').onchange=e=>readFiles(e.target.files);
 $('files').onchange=e=>readFiles(e.target.files);
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>/^image\/|pdf$/.test(x.type));if(f.length){e.preventDefault();readFiles(f)}});
 
-$('clear').onclick=()=>{for(const i of['email','item','shop','date','price','order','fault'])$(i).value='';setOpen(null);att=[];drawAtt();$('tried').value='no';$('picks').hidden=true;$('seen').hidden=true;$('seentext').textContent='';$('pickrow').replaceChildren();cur=null;pick=false;setRef('order');say('');draw();$('email').focus()};
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('fault').value=set()[b.dataset.i][1];draw()}};
+$('plus').onclick=()=>{say('');go('add')};
+$('typeit').onclick=()=>{blank();$('checkh').textContent='What did you buy?';go('check')};
+$('notlisted').onclick=()=>{pick=false;$('item').value=$('price').value='';draw();say('');$('checkh').textContent='What did you buy?';go('check')};
+$('broken').onclick=()=>{const s=stage(getDate(),now(),+$('place').value),n=t=>{$('savemsg').textContent=t;$('savemsg').hidden=false};
+if(!$('item').value.trim()){n('Add what you bought first.');$('item').focus();return}
+if(s<0){n(s===-1?'Add the date you got it first. Your rights depend on it.':'That date is in the future. Check it first.');$('date').focus();return}
+$('savemsg').hidden=true;$('fault').value='';draw();go(s===3?'result':'fault1')};
+$('next1').onclick=()=>{const ok=!!$('fault').value.trim();$('faultmsg').hidden=ok;if(ok)go('fault2');else $('fault').focus()};
+$('triedrow').onclick=e=>{const b=e.target.closest('button');if(b){$('tried').value=b.dataset.v;draw();go('fault3')}};
+$('next3').onclick=()=>{draw();go('result')};$('me').onkeydown=e=>{if(e.key==='Enter')$('next3').click()};
+$('done').onclick=()=>go('home');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('fault').value=set()[b.dataset.i][1];$('faultmsg').hidden=true;draw()}};
 for(const i of['item','shop','date','price','paid','place','order','fault','tried','me'])$(i).addEventListener('input',draw);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('letter').value);$('copied').textContent='Copied. Paste it into your email and attach the order email or receipt.'}catch{$('letter').focus();$('letter').select();$('copied').textContent="Couldn't copy it for you. The letter is selected, so copy it from there."}};
 draw();drawAtt();drawList();sweep();
