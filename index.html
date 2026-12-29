@@ -63,6 +63,12 @@ main{display:grid;gap:18px;padding-bottom:28px}
 .thing i{font:500 15px 'DM Mono',monospace}
 .thing .del{width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--soft);font-size:22px;font-weight:400}
 .up.cam label{background:var(--blue);border:0;color:#fff}
+#rec{display:grid;gap:8px}.up.slim label{min-height:48px;border:1px solid var(--edge);font-size:16px;font-weight:600}
+.thumb{position:relative}.thumb .see{width:84px;height:104px;padding:0;overflow:hidden;font-size:15px}.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.thumb .rm{position:absolute;top:-8px;right:-8px;width:44px;min-height:44px;padding:0;border:0;background:none}.thumb .rm span{display:block;width:26px;height:26px;margin:auto;border-radius:50%;background:var(--ink);color:var(--bg);font-size:18px;line-height:25px}
+dialog{width:min(760px,100%);max-width:none;height:100%;max-height:none;margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink)}
+#seebar{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
+#pages{display:grid;gap:12px;padding:0 16px 32px}#pages img,#pages canvas{width:100%;height:auto;display:block;background:#fff}
 </style>
 <main>
 <section class="card" id="mine" hidden>
@@ -93,6 +99,8 @@ main{display:grid;gap:18px;padding-bottom:28px}
 <label for="place">You live in<select id="place"><option value="6">England, Wales or NI</option><option value="5">Scotland</option></select></label>
 </div>
 <label for="order"><span id="reflabel">Order number, if you have it</span><input id="order"></label>
+<div id="rec"><p class="soft" id="reclabel">Receipt</p><div class="row" id="thumbs"></div>
+<div class="up slim"><input type="file" id="attach" accept="image/*,application/pdf,.pdf" multiple><label for="attach" id="attachlabel">Attach a receipt</label></div></div>
 <button type="button" id="save">Save to My stuff</button>
 <p class="soft" id="savemsg" role="status" hidden></p>
 </section>
@@ -123,11 +131,13 @@ ul{margin:0;padding-left:20px;display:grid;gap:8px}
 <section class="card" id="lettercard">
 <h2>Your letter</h2>
 <label for="letter">Edit it here. Changing the details above rewrites it.<textarea id="letter" rows="19"></textarea></label>
+<button class="main" type="button" id="send" hidden>Send letter and receipt</button>
 <button class="main" type="button" id="copy">Copy letter</button>
 <p class="soft" id="copied" role="status">Paste it into your own email and attach the order email or receipt.</p>
 </section>
 </div>
 </main>
+<dialog id="viewer" aria-label="Your receipt"><div id="seebar"><button type="button" id="shareone">Share</button><button class="main" type="button" id="closeview">Close</button></div><div id="pages"></div></dialog>
 <footer style="padding-bottom:40px"><p class="soft">A test version giving general information, not legal advice. It covers physical items only, not cars, services, downloads or private sellers. Rules checked against <a href="https://www.which.co.uk/consumer-rights/regulation/consumer-rights-act">Which?</a>. For help with a real dispute, try <a href="https://www.citizensadvice.org.uk/consumer/">Citizens Advice</a>.</p></footer>
 <script id="logic">
 const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
@@ -286,7 +296,7 @@ return{s,left,text:(s===0?'Full refund if faulty until ':s===1?'Stronger rights 
 function drawList(){const a=things().map(x=>({x,d:deadline(x)})).sort((p,q)=>p.d.left-q.d.left);
 $('mine').hidden=!a.length&&!removed;
 $('list').replaceChildren(...a.map(({x,d})=>{const row=el('div','');row.className='thing'+(d.left<=14?' soon':'');
-const b=el('button','');b.type='button';b.className='open';const sp=el('span',x.item);sp.append(el('small',d.text));b.append(sp);if(x.price)b.append(el('i','£'+String(x.price).replace(/\.00$/,'')));b.onclick=()=>openThing(x.id);
+const b=el('button','');b.type='button';b.className='open';const sp=el('span',x.item);sp.append(el('small',d.text+(x.pics?.length?'. Receipt saved':'')));b.append(sp);if(x.price)b.append(el('i','£'+String(x.price).replace(/\.00$/,'')));b.onclick=()=>openThing(x.id);
 const k=el('button','×');k.type='button';k.className='del';k.setAttribute('aria-label','Remove '+x.item);k.onclick=()=>{const all=things();removed=all.find(y=>y.id===x.id);if(!keep(all.filter(y=>y.id!==x.id)))return;if(openId===x.id)setOpen(null);$('undomsg').textContent='Removed '+x.item+'.';$('undobox').hidden=false;drawList();$('undo').focus()};
 row.append(b,k);return row}))}
 $('undo').onclick=()=>{if(removed)keep([...things(),removed]);removed=null;$('undobox').hidden=true;drawList()};
@@ -295,26 +305,62 @@ function saveLabel(){const n=$('pickrow').children.length;$('save').textContent=
 function openThing(id){const x=things().find(y=>y.id===id);if(!x)return;
 cur=null;pick=false;$('picks').hidden=true;$('pickrow').replaceChildren();$('seen').hidden=true;say('');$('email').value='';
 for(const k of['item','shop','date','price','order'])$(k).value=x[k]||'';$('paid').value=x.paid||'Debit card';$('place').value=x.place||'6';setRef(x.ref||'order');$('fault').value='';$('tried').value='no';
-setOpen(id);draw();$('verdict').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-$('save').onclick=()=>{
+setOpen(id);att=[];drawAtt();loadAtt(x);draw();$('verdict').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+let saving=false;
+$('save').onclick=async()=>{if(saving)return;saving=true;try{await save()}finally{saving=false}};
+async function save(){
 const note=t=>{$('savemsg').textContent=t;$('savemsg').hidden=false};
 const base={shop:$('shop').value.trim(),date:$('date').value,order:$('order').value.trim(),ref,paid:$('paid').value,place:$('place').value};
 const list=pick&&$('pickrow').children.length>1?[...$('pickrow').children].map(b=>({item:b.item.name,price:b.item.price})):[{item:$('item').value.trim(),price:$('price').value.replace(/[£,\s]/g,'')}];
 if(!list[0].item){note('Add the item name first.');$('item').focus();return}
+let lost=false;try{for(const a of att)if(!a.id){const id=newId();await box('readwrite',b=>b.put({name:a.name,type:a.blob.type,buf:a.buf},id));a.id=id}}catch{lost=true}
+base.pics=att.filter(a=>a.id).map(a=>a.id);
 const all=things(),same=(p,q)=>['item','shop','date'].every(k=>String(p[k]||'').toLowerCase()===String(q[k]||'').toLowerCase());let id=null;
 for(const l of list){const y={...base,...l},i=openId?all.findIndex(z=>z.id===openId):all.findIndex(z=>same(z,y));
-if(i>=0){all[i]={...all[i],...y};id=all[i].id}else{id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);all.push({id,...y})}}
+if(i>=0){all[i]={...all[i],...y};id=all[i].id}else{id=newId();all.push({id,...y})}}
 if(!keep(all)){note("Couldn't save it. Your browser may be in private mode or out of space.");return}
 navigator.storage?.persist?.().catch(()=>{});
 if(list.length===1)setOpen(id);removed=null;$('undobox').hidden=true;drawList();
-note((list.length>1?`Saved ${list.length} items.`:'Saved.')+(base.date?'':' Add the date you got it to see how long you have.'))};
+note((list.length>1?`Saved ${list.length} items.`:'Saved.')+(lost?" But the receipt picture couldn't be kept, so hang on to the original.":'')+(base.date?'':' Add the date you got it to see how long you have.'))}
+// Receipt pictures: kept in this browser's own database, linked from each saved item.
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let att=[],dbp=null,viewing=null,urls=[];
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('still-claim',1);q.onupgradeneeded=()=>q.result.createObjectStore('receipts');q.onsuccess=()=>{q.result.onclose=()=>{dbp=null};ok(q.result)};q.onerror=()=>no(q.error)}).catch(e=>{dbp=null;throw e}));
+async function box(mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('receipts',mode),q=fn(t.objectStore('receipts'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}
+const isPdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name||'');
+// Photos are huge, so keep a smaller copy that is still easy to read. PDFs are kept as they are.
+async function slim(f){if(isPdf(f))return new Blob([f],{type:'application/pdf'});
+const b=await createImageBitmap(f),k=Math.min(1,1600/Math.min(b.width,b.height),9000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+const o=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));if(!o)throw 0;return o}
+async function hold(fs,replace){const got=[];for(const f of fs.slice(0,6)){try{const b=await slim(f);got.push({id:null,name:(isPdf(f)?'receipt.pdf':'receipt.jpg'),blob:b,buf:await b.arrayBuffer()})}catch{}}
+att=replace?got:[...att,...got];drawAtt();return got.length}
+async function loadAtt(x){const id=x.id,got=[];for(const k of x.pics||[]){try{const v=await box('readonly',b=>b.get(k));if(v)got.push({id:k,name:v.name,blob:new Blob([v.buf],{type:v.type}),buf:v.buf})}catch{}}
+if(openId===id){att=got;drawAtt()}}
+function drawAtt(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+$('reclabel').hidden=!att.length;$('attachlabel').textContent=att.length?'Add another page':'Attach a receipt';$('send').hidden=!(att.length&&canShare(att));$('copy').className=$('send').hidden?'main':'';
+$('thumbs').replaceChildren(...att.map((a,i)=>{const w=el('div','');w.className='thumb';const b=el('button','');b.type='button';b.className='see';b.setAttribute('aria-label',`View receipt ${i+1}`);
+if(a.blob.type==='application/pdf')b.textContent='PDF';else{const m=new Image();m.alt='';m.src=URL.createObjectURL(a.blob);urls.push(m.src);b.append(m)}
+b.onclick=()=>view(a);const k=el('button','');k.type='button';k.className='rm';k.setAttribute('aria-label',`Remove receipt ${i+1}`);k.append(el('span','×'));
+k.onclick=()=>{att=att.filter(y=>y!==a);drawAtt();if(openId){$('savemsg').textContent='Tap Save changes to keep this.';$('savemsg').hidden=false}};w.append(b,k);return w}))}
+const asFiles=l=>l.map((a,i)=>new File([a.blob],l.length>1?a.name.replace('.',`-${i+1}.`):a.name,{type:a.blob.type}));
+function canShare(l){try{return !!navigator.canShare?.({files:asFiles(l)})}catch{return false}}
+async function share(d){try{await navigator.share(d);return true}catch(e){return e?.name==='AbortError'}}
+async function view(a){viewing=a;const u=URL.createObjectURL(a.blob);$('pages').replaceChildren();$('viewer').showModal();$('shareone').textContent=canShare([a])?'Share':'Download';
+if(a.blob.type!=='application/pdf'){const m=new Image();m.alt='Your receipt';m.src=u;m.onload=()=>URL.revokeObjectURL(u);$('pages').append(m);return}
+URL.revokeObjectURL(u);try{const doc=await pdfDoc(a.blob);for(let n=1;n<=Math.min(doc.numPages,8);n++){const pg=await doc.getPage(n),v=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(viewing!==a)return;$('pages').append(c)}}catch{$('pages').append(el('p',"This PDF can't be shown here. Use the button above to open it elsewhere."))}}
+$('closeview').onclick=()=>$('viewer').close();$('viewer').onclose=()=>{viewing=null;$('pages').replaceChildren()};
+$('shareone').onclick=()=>{const a=viewing;if(!a)return;if(canShare([a]))share({files:asFiles([a])});else{const l=el('a','');l.href=URL.createObjectURL(a.blob);l.download=a.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5e3)}};
+$('attach').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const n=await hold(fs,false);$('savemsg').textContent=n?(openId?'Tap Save changes to keep this.':'Attached. Tap Save to keep it.'):"That file couldn't be opened. Try a photo, screenshot or PDF.";$('savemsg').hidden=false};
+$('send').onclick=async()=>{const t=$('letter').value,m=t.match(/^Subject: (.*)\n+/),ok=await share({title:m?m[1]:'',text:m?t.slice(m[0].length):t,files:asFiles(att)});if(!ok)$('copied').textContent="Couldn't open sharing. Copy the letter instead."};
+// Clear out pictures that no saved item uses any more.
+async function sweep(){try{const used=new Set(things().flatMap(x=>x.pics||[]));for(const k of await box('readonly',b=>b.getAllKeys()))if(!used.has(k))await box('readwrite',b=>b.delete(k))}catch{}}
 function setRef(k){ref=k;$('reflabel').textContent=k[0].toUpperCase()+k.slice(1)+' number, if you have it'}
 function say(x){$('msg').hidden=!x;$('msg').textContent=x}
 function use(i){setOpen(null);cur=i;pick=false;$('item').value=i.name;$('price').value=i.price;draw()}
 $('read').onclick=()=>{
 const text=$('email').value;if(!text.trim()){say('Paste an email first, or fill in the details below.');return}
 apply(parse(text,now()))};
-function apply(r){const miss=[];
+function apply(r){att=[];drawAtt();const miss=[];
 const many=r.items.length>1,one=many?{name:'',price:''}:r.items[0]||{name:'',price:r.total};
 $('fault').value='';$('tried').value='no';setRef(r.ref||'order');
 $('shop').value=r.shop;$('order').value=r.order;$('date').value=r.date?iso(r.date):'';
@@ -328,9 +374,10 @@ say((r.guess?'The date had no year, so check I guessed it right. ':'')+(miss.len
 const src=n=>$('lib-'+n).textContent,link=(...n)=>URL.createObjectURL(new Blob([n.map(src).join('\n;\n')],{type:'text/javascript'}));
 const load=async n=>{const e=document.createElement('script');e.textContent=src(n);document.head.append(e)};
 const blob=c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
-async function readPdf(f){
+async function pdfDoc(f){
 if(!window.pdfjsLib){await load('pdf');await load('pdfworker');pdfjsLib.GlobalWorkerOptions.workerSrc=link('pdfworker')}
-const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let text='';const pics=[];
+return pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise}
+async function readPdf(f){const doc=await pdfDoc(f);let text='';const pics=[];
 for(let n=1;n<=Math.min(doc.numPages,4);n++){const pg=await doc.getPage(n),c=await pg.getTextContent();
 const rows=[];for(const i of c.items){if(!i.str.trim())continue;const y=i.transform[5],x=i.transform[4];let w=rows.find(q=>Math.abs(q.y-y)<3);if(!w)rows.push(w={y,t:[]});w.t.push([x,i.str])}
 text+=rows.sort((a,b)=>b.y-a.y).map(w=>w.t.sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join(' ')).join('\n')+'\n'}
@@ -367,17 +414,18 @@ for(const f of fs){if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const d=awai
 $('seentext').textContent=text.replace(/ {3,}/g,'   ');$('seen').hidden=!text.trim();const a=parse(text,now());
 if(!a.items.length&&!a.date&&!a.total)say("I couldn't find a purchase in that. Try a clearer screenshot, or fill in the details below.");
 else apply(a);
+await hold(fs,true);
 }catch(e){say("That file couldn't be read. Please paste the email text or fill in the details below.")}
 finally{busy=false;$('files').disabled=$('cam').disabled=false;$('read').disabled=false;$('files').value=$('cam').value=''}}
 $('cam').onchange=e=>readFiles(e.target.files);
 $('files').onchange=e=>readFiles(e.target.files);
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>/^image\/|pdf$/.test(x.type));if(f.length){e.preventDefault();readFiles(f)}});
 
-$('clear').onclick=()=>{for(const i of['email','item','shop','date','price','order','fault'])$(i).value='';setOpen(null);$('tried').value='no';$('picks').hidden=true;$('seen').hidden=true;$('seentext').textContent='';$('pickrow').replaceChildren();cur=null;pick=false;setRef('order');say('');draw();$('email').focus()};
+$('clear').onclick=()=>{for(const i of['email','item','shop','date','price','order','fault'])$(i).value='';setOpen(null);att=[];drawAtt();$('tried').value='no';$('picks').hidden=true;$('seen').hidden=true;$('seentext').textContent='';$('pickrow').replaceChildren();cur=null;pick=false;setRef('order');say('');draw();$('email').focus()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('fault').value=set()[b.dataset.i][1];draw()}};
 for(const i of['item','shop','date','price','paid','place','order','fault','tried','me'])$(i).addEventListener('input',draw);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('letter').value);$('copied').textContent='Copied. Paste it into your email and attach the order email or receipt.'}catch{$('letter').focus();$('letter').select();$('copied').textContent="Couldn't copy it for you. The letter is selected, so copy it from there."}};
-draw();drawList();
+draw();drawAtt();drawList();sweep();
 // Dates move on while the app sits open in the background.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawList()}});
 }
