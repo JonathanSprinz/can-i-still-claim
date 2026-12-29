@@ -6,7 +6,7 @@
 <meta name="description" content="Snap a receipt and find out if you can still get your money back on something faulty from a UK shop. Keeps your purchases and deadlines on your phone and writes the complaint letter.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png?v=oi"><link rel="apple-touch-icon" href="icon.png?v=oi">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Still Claim">
 <meta name="theme-color" id="theme" content="#FF6B4A">
@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:light;--coral:#FF6B4A;--ink:#14213D;--soft:#4A5672;--line:#E2E5EA;--pale:#FFE3DB;--amber:#FFC46B}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#fff}
+html,body{margin:0;background:#FF6B4A}
 body{color:var(--ink);font:17px/1.45 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h1{font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.02em}h1:focus{outline:0}h2{font-size:21px;line-height:1.25;font-weight:700}
 a{color:inherit}[hidden]{display:none!important}
@@ -149,7 +149,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size
 </section>
 
 <style>
-#result{padding-top:0}#verdict{background:var(--coral);margin:0 -24px;padding:20px 24px 28px;display:grid;gap:12px}#verdict p{font-size:18px}
+#result{padding-top:0;background:#fff}#verdict{background:var(--coral);margin:0 -24px;padding:20px 24px 28px;display:grid;gap:12px}#verdict p{font-size:18px}
 #steps{display:grid}#steps div{padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft)}#steps div:last-child{border:0}#steps b{display:flex;justify-content:space-between;gap:12px;font-weight:600}#steps p{font-size:16px}
 #steps .on{background:var(--pale);color:var(--ink);margin:0 -24px;padding:16px 24px;border:0}#steps .on b{font-weight:800}
 #lettercard{display:grid;gap:14px}#tips{margin:0;padding-left:20px;display:grid;gap:8px;font-size:16px}
@@ -253,7 +253,7 @@ const $=i=>document.getElementById(i);
 const TOP={home:'#FF6B4A',add:'#FFFFFF',reading:'#FF6B4A',pick:'#FF6B4A',check:'#FF6B4A',fault1:'#14213D',fault2:'#14213D',fault3:'#14213D',result:'#FF6B4A'};
 let view0='home';
 function show(v){if(!TOP[v])v='home';view0=v;for(const e of document.querySelectorAll('.view'))e.classList.toggle('on',e.id===v);
-$('theme').content=TOP[v];document.documentElement.style.background=document.body.style.background=v==='result'||v==='home'?'#FFFFFF':TOP[v];if(v==='home')drawList();
+$('theme').content=TOP[v];document.documentElement.style.background=document.body.style.background=TOP[v];if(v==='home')drawList();
 scrollTo(0,0);$(v).querySelector('h1')?.focus({preventScroll:true})}
 function go(v,swap){history[swap||view0==='reading'?'replaceState':'pushState']({v},'');show(v)}
 addEventListener('popstate',e=>{const v=e.state?.v||'home';show(v==='reading'?'home':v)});
